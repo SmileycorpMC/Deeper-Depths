@@ -46,7 +46,7 @@ public class SpawnerConfigMessage implements IMessage {
     }
 
     public IMessage process(MessageContext ctx) {
-        if (ctx.side == Side.CLIENT) Minecraft.getMinecraft().addScheduledTask(() -> ClientProxy.openSpawnerConfig(config, ominousConfig));
+        if (ctx.side == Side.CLIENT) Minecraft.getMinecraft().addScheduledTask(() -> ClientProxy.openSpawnerConfig(pos, config, ominousConfig));
         else if (ctx.side == Side.SERVER) FMLCommonHandler.instance().getMinecraftServerInstance().addScheduledTask(() -> {
             if (pos == null || config == null || ominousConfig == null) return;
             TileEntity tile = ctx.getServerHandler().player.world.getTileEntity(pos);

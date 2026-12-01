@@ -34,6 +34,7 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
@@ -143,12 +144,12 @@ public class ClientProxy extends CommonProxy {
         minecraft.effectRenderer.addEffect(Constants.getFactory(particle).createParticle(0, world, posX, posY, posZ, speedX, speedY, speedZ, parameters));
     }
 
-    public static void openSpawnerConfig(NBTTagCompound configNBT, NBTTagCompound ominousNBT) {
+    public static void openSpawnerConfig(BlockPos pos, NBTTagCompound configNBT, NBTTagCompound ominousNBT) {
         TileTrialSpawner.Config config = new TileTrialSpawner.Config(false);
         config.readFromNBT(configNBT);
         TileTrialSpawner.Config ominousConfig = new TileTrialSpawner.Config(true);
         ominousConfig.readFromNBT(ominousNBT);
-        Minecraft.getMinecraft().displayGuiScreen(new GuiTrialSpawnerConfig(config, ominousConfig));
+        Minecraft.getMinecraft().displayGuiScreen(new GuiTrialSpawnerConfig(pos, config, ominousConfig));
     }
 
     @SubscribeEvent

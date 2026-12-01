@@ -691,7 +691,13 @@ public class TileTrialSpawner extends TileTrial implements ITickable {
             nbt.setTag("entities", entities);
             return nbt;
         }
-        
+
+        public Config copy() {
+            Config config = new Config(ominous);
+            config.readFromNBT(writeToNBT());
+            return config;
+        }
+
     }
     
     public static class Entry {
