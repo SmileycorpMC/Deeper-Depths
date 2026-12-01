@@ -631,8 +631,8 @@ public class TileTrialSpawner extends TileEntity implements ITickable {
         
         public void readFromNBT(NBTTagCompound nbt) {
             spawn_range = nbt.getInteger("spawn_range");
-            total_entities = nbt.getInteger("spawn_range");
-            simultaneous_entities = nbt.getInteger("simultaneous_entities ");
+            total_entities = nbt.getInteger("total_entities");
+            simultaneous_entities = nbt.getInteger("simultaneous_entities");
             total_entities_per_player = nbt.getInteger("total_entities_per_player");
             simultaneous_entities_per_player = nbt.getInteger("simultaneous_entities_per_player");
             ticks_between_spawn = nbt.getInteger("ticks_between_spawn");
