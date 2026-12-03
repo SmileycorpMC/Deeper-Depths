@@ -1,5 +1,6 @@
 package com.deeperdepths.common.entities;
 
+import com.deeperdepths.client.entity.warden.WardenAnimationDispatcher;
 import com.deeperdepths.common.DeeperDepthsLootTables;
 import com.deeperdepths.common.DeeperDepthsSoundEvents;
 import com.deeperdepths.common.capabilities.VibrationHandler;
@@ -10,6 +11,7 @@ import com.deeperdepths.config.VibrationsConfig;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import mod.azure.azurelib.util.MoveAnalysis;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -47,12 +49,16 @@ public class EntityWarden extends EntityMob implements VibrationHandler.Listener
     private static final DataParameter<Byte> STATE = EntityDataManager.createKey(EntityWarden.class, DataSerializers.BYTE);
     private static final DataParameter<Integer> STATE_TIMER = EntityDataManager.createKey(EntityWarden.class, DataSerializers.VARINT);
 
-    private int vibrationCooldown = EntityConfig.wardenVibrationCooldown;
+    public int vibrationCooldown = EntityConfig.wardenVibrationCooldown;
     private final Object2IntMap<UUID> angerLevels = new Object2IntOpenHashMap<>();
     private final VibrationHandler.Data vibrationData = new VibrationHandler.Data(this);
     private Vec3d disturbance = null;
     private int sonicBoomCooldown = EntityConfig.wardenSonicBoomCooldown;
     private int burrowingCooldown = EntityConfig.wardenBurrowingCooldown;
+    public final WardenAnimationDispatcher animationDispatcher;
+    private final MoveAnalysis moveAnalysis;
+
+    private float gait;
 
     public EntityWarden(World world) {
         super(world);
@@ -65,6 +71,8 @@ public class EntityWarden extends EntityMob implements VibrationHandler.Listener
         setPathPriority(PathNodeType.DAMAGE_OTHER, 0);
         setPathPriority(PathNodeType.LAVA, 0);
         stepHeight = 1;
+        this.animationDispatcher = new WardenAnimationDispatcher(this);
+        this.moveAnalysis = new MoveAnalysis(this);
     }
 
     @Override
@@ -132,11 +140,17 @@ public class EntityWarden extends EntityMob implements VibrationHandler.Listener
         }
     }
 
+    public int getHeartbeatPeriod()
+    {
+        float t = MathHelper.clamp((float) getAnger() / (float) Anger.ANGRY.getMinimumAnger(), 0, 1);
+        return Math.max(1, Math.round(40 - t * 30f));
+    }
+
     private void clientTick() {
         //wiki states 0 anger is 30bpm (40 ticks between beats) and anger >= 80 is 120bpm (10 ticks between beats)
         //plugging it into a graphing calculator gives the function f(x) = 40 - 0.375x
         //0.375 * 80 = 30 gives the linear rate of change we need to match the vanilla  heartbeat
-        if (ticksExisted % (40 - MathHelper.clamp((float)getAnger() / (float) Anger.ANGRY.getMinimumAnger(), 0, 1) * 30f) == 0) {
+        if (ticksExisted % getHeartbeatPeriod() == 0) {
             world.playSound(posX, posY, posZ, DeeperDepthsSoundEvents.WARDEN_HEARTBEAT, getSoundCategory(), 5, getSoundPitch(), false);
             //sound played clientside, so we can sync the heartbeat animation to the sound here
         }
@@ -145,6 +159,23 @@ public class EntityWarden extends EntityMob implements VibrationHandler.Listener
             if (state.getRenderType() == EnumBlockRenderType.INVISIBLE) return;
             for (int i = 0; i < 30; i++) world.spawnParticle(EnumParticleTypes.BLOCK_DUST, posX + (rand.nextFloat() - 0.5) * 1.4, posY,
                     posZ + (rand.nextFloat() - 0.5) * 1.4, 0, 0, 0, Block.getStateId(state));
+        }
+
+        switch (this.getState())
+        {
+            case ROARING:
+                animationDispatcher.roar();
+                break;
+            case EMERGING:
+                animationDispatcher.emerge();
+                break;
+            case BURROWING:
+            case SNIFFING:
+                animationDispatcher.sniff();
+                break;
+            case SONIC_BOOM:
+                animationDispatcher.sonic_boom();
+                break;
         }
     }
 
@@ -182,6 +213,8 @@ public class EntityWarden extends EntityMob implements VibrationHandler.Listener
     @Override
     public void reactToSound(@Nullable Entity entity, SoundEvent sound, double x, double y, double z) {
         if (!isEntityAlive() || getState().isDigging() || (entity != null &! canTarget(entity))) return;
+        Runnable animationRunner = animationDispatcher::sense;
+        animationRunner.run();
         playSound(DeeperDepthsSoundEvents.WARDEN_TENDRIL_CLICKS, 5, getSoundPitch());
         resetBurrowingCooldown();
         increaseAnger((EntityLivingBase) entity, EntityConfig.wardenAngerGainVibration);
@@ -189,6 +222,7 @@ public class EntityWarden extends EntityMob implements VibrationHandler.Listener
         if (angerTarget == entity  || (entity instanceof EntityPlayer &! (angerTarget instanceof EntityPlayer)))
             setDisturbance(new Vec3d(x, y, z));
     }
+
 
     @Override
     public VibrationHandler.Data getVibrationData() {
@@ -267,6 +301,9 @@ public class EntityWarden extends EntityMob implements VibrationHandler.Listener
     //wardens disable shields
     @Override
     public boolean attackEntityAsMob(Entity entity) {
+        Runnable animationRunner = animationDispatcher::attack;
+        animationRunner.run();
+
         boolean damaged = super.attackEntityAsMob(entity);
         if (damaged && entity instanceof EntityLivingBase) {
             resetSonicBoomCooldown();

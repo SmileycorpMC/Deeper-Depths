@@ -3,6 +3,7 @@ package com.deeperdepths.client;
 import com.deeperdepths.animation.IAnimatedEntity;
 import com.deeperdepths.client.blocks.*;
 import com.deeperdepths.client.entity.*;
+import com.deeperdepths.client.entity.warden.WardenRenderer;
 import com.deeperdepths.client.tesr.TESRCopperChest;
 import com.deeperdepths.client.tesr.TESRTrialSpawner;
 import com.deeperdepths.client.tesr.TESRVault;
@@ -49,6 +50,7 @@ import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -67,6 +69,13 @@ public class ClientProxy extends CommonProxy {
     public static ResourceLocation SPYGLASS_TEXTURE = Constants.loc("textures/misc/spyglass_scope.png");
 
     public static Tuple<Integer, BlockPos> DEATH_DATA = null;
+
+    @Override
+    public void preInit(FMLPreInitializationEvent event)
+    {
+        super.preInit(event);
+        RenderingRegistry.registerEntityRenderingHandler(EntityWarden.class, WardenRenderer::new);
+    }
 
     @Override
     public void handleAnimationPacket(int entityId, int index) {
