@@ -36,6 +36,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import net.smileycorp.atlas.api.data.Pair;
 
 import javax.annotation.Nullable;
 import java.util.Comparator;
@@ -238,12 +239,26 @@ public class EntityWarden extends EntityMob implements VibrationHandler.Listener
     }
 
     public int getAnger(@Nullable EntityLivingBase entity) {
-        return entity == null ? 0 : angerLevels.getOrDefault(entity.getUniqueID(), 0);
+        return canTarget(entity) ? angerLevels.getOrDefault(entity.getUniqueID(), 0) : 0;
     }
 
     public EntityLivingBase getAngerTarget() {
-        return world.isRemote ? null : angerLevels.object2IntEntrySet().stream().max(Comparator.comparing(Object2IntMap.Entry::getIntValue))
-                .map(uuidEntry -> (EntityLivingBase) ((WorldServer) world).getEntityFromUuid(uuidEntry.getKey())).orElse(null);
+        if (world.isRemote) return null;
+        EntityLivingBase target = null;
+        int anger = 0;
+        ObjectIterator<Object2IntMap.Entry<UUID>> iterator = angerLevels.object2IntEntrySet().iterator();
+        while (iterator.hasNext()) {
+            Object2IntMap.Entry<UUID> entry = iterator.next();
+            if (entry.getIntValue() <= anger) continue;
+            EntityLivingBase entity = (EntityLivingBase) ((WorldServer) world).getEntityFromUuid(entry.getKey());
+            if (!canTarget(entity)) {
+                iterator.remove();
+                continue;
+            }
+            target = entity;
+            anger = entry.getIntValue();
+        }
+        return target;
     }
 
     public State getState() {
