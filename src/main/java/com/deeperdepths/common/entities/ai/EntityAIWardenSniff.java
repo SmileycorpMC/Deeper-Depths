@@ -43,8 +43,8 @@ public class EntityAIWardenSniff extends EntityAIBase {
     public void resetTask() {
         warden.getNavigator().clearPath();
         lastSniff = warden.ticksExisted;
-        sniffCooldown = EntityConfig.wardenSniffCooldownMin + EntityConfig.wardenSniffCooldownMin < EntityConfig.wardenSniffCooldownMax ?
-                warden.getRNG().nextInt(EntityConfig.wardenSniffCooldownMax - EntityConfig.wardenSniffCooldownMin) : 0;
+        sniffCooldown = EntityConfig.wardenSniffCooldownMin + (EntityConfig.wardenSniffCooldownMin < EntityConfig.wardenSniffCooldownMax ?
+                warden.getRNG().nextInt(EntityConfig.wardenSniffCooldownMax - EntityConfig.wardenSniffCooldownMin) : 0);
         EntityLivingBase entity = getClosestEntity(EntityPlayer.class);
         if (entity == null) entity = getClosestEntity(EntityLivingBase.class);
         if (entity != null) warden.increaseAnger(entity, EntityConfig.wardenAngerGainSniff);
