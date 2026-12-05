@@ -23,8 +23,8 @@ public class EntityAIWardenSniff extends EntityAIBase {
     
     @Override
     public boolean shouldExecute() {
-        return warden.getState() == EntityWarden.State.IDLE && warden.ticksExisted - lastSniff - sniffCooldown >= 0
-                && warden.getAngerTarget() != null && warden.getAttackTarget() == null;
+        return warden.getState() == EntityWarden.State.IDLE && warden.ticksExisted - lastSniff - sniffCooldown >= 0 &&
+                warden.getNavigator().noPath() && warden.getAngerTarget() != null && warden.getAttackTarget() == null;
     }
 
     @Override
