@@ -78,7 +78,7 @@ public class EntityConfig {
             wardenSniffCooldownMax = config.get("warden", "sniffCooldownMax", 200, "Maximum number of random ticks after a warden ticks until it can try to sniff again", 0, Integer.MAX_VALUE).getInt();
             wardenSniffHorizontalRange = config.get("warden", "sniffHorizontalRange", 6, "How far can the warden smell entities from, while sniffing, on the x and z axis?").getDouble();
             wardenSniffVerticalRange = config.get("warden", "sniffVerticalRange", 20, "How far can the warden smell entities from, while sniffing, on the y axis?").getDouble();
-            wardenSonicBoomCooldown = config.get("warden", "sonicBoomCooldown", 40, "How many ticks of not being able to reach its target until a warden can use it's sonic boom attack").getInt();
+            wardenSonicBoomCooldown = config.get("warden", "sonicBoomCooldown", 100, "How many ticks of not being able to reach its target until a warden can use it's sonic boom attack").getInt();
             wardenSonicBoomDamage = config.get("warden", "sonicBoomDamage", 10, "How much damage does the warden's sonic boom attack do? (Scaled by difficulty against players," +
                     " on easy 0.5x damage + 1, on hard 1.5x damage)").getDouble();
             wardenSonicBoomKnockback = config.get("warden", "sonicBoomKnockback", 2.5, "How much knockback does the warden's sonic boom attack do?").getDouble();
