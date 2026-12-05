@@ -1,4 +1,4 @@
 package com.deeperdepths.client.gui;
 
-public class CopyFromButton {
+public class SubscreenLootTables {
 }

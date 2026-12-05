@@ -3,6 +3,8 @@ package com.deeperdepths.client;
 import com.deeperdepths.animation.IAnimatedEntity;
 import com.deeperdepths.client.blocks.*;
 import com.deeperdepths.client.entity.*;
+import com.deeperdepths.client.gui.GuiSubscreen;
+import com.deeperdepths.client.gui.GuiTrialSpawnerConfig;
 import com.deeperdepths.client.tesr.TESRCopperChest;
 import com.deeperdepths.client.tesr.TESRTrialSpawner;
 import com.deeperdepths.client.tesr.TESRVault;
@@ -21,6 +23,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockDoor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -38,17 +41,18 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
+import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.smileycorp.atlas.api.item.IMetaItem;
-import com.deeperdepths.client.gui.GuiTrialSpawnerConfig;
 
 import java.awt.*;
 
@@ -184,6 +188,14 @@ public class ClientProxy extends CommonProxy {
     public static void fovEvent(EntityViewRenderEvent.FOVModifier event) {
         if (FOV >= 1) return;
         event.setFOV((OLD_FOV + (FOV - OLD_FOV) * (float)event.getRenderPartialTicks()) * event.getFOV());
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void guiOpenedEvent(GuiOpenEvent event) {
+        GuiScreen old = Minecraft.getMinecraft().currentScreen;
+        GuiScreen screen = event.getGui();
+        if (!(old instanceof GuiSubscreen) || screen != null) return;
+        event.setGui(((GuiSubscreen)old).getParent());
     }
     
     @SubscribeEvent

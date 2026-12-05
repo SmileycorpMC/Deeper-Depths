@@ -1,6 +1,7 @@
 package com.deeperdepths.client.gui;
 
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
 
 public abstract class GuiSubscreen extends GuiScreen {
 
@@ -11,22 +12,21 @@ public abstract class GuiSubscreen extends GuiScreen {
     }
 
     @Override
-    public void onGuiClosed() {
-        GuiScreen screen = mc.currentScreen;
-        if (screen instanceof GuiSubscreen && ((GuiSubscreen) screen).parent == this) return;
-        mc.displayGuiScreen(parent);
-    }
-
-    @Override
     public final void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        zLevel = 10;
+        if (parent != null) parent.drawScreen(0, 0, partialTicks);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0, 0, 5);
         drawDefaultBackground();
         render(mouseX, mouseY, partialTicks);
-        zLevel = 0;
+        GlStateManager.popMatrix();
     }
 
     public void render(int mouseX, int mouseY, float partialTicks) {
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    public GuiScreen getParent() {
+        return parent;
     }
 
 }

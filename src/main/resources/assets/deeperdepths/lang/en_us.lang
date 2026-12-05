@@ -306,8 +306,11 @@ tipped_arrow.effect.deeperdepths.wind_charged=Arrow of Wind Charged
 
 gui.confirm=Confirm
 gui.edit=Edit
-gui.copy=Copy
+gui.copyFrom=Copy From
 gui.reset=Reset
+gui.areYouSure=Are you sure?
+gui.yes=Yes
+gui.no=No
 gui.deeperdepths.trial_spawner.config=Config
 gui.deeperdepths.trial_spawner.ominous_config=Ominous Config
 gui.deeperdepths.trial_spawner.spawn_range=Spawn Range
@@ -317,6 +320,8 @@ gui.deeperdepths.trial_spawner.per_player=   Per Player
 gui.deeperdepths.trial_spawner.ticks_between_spawn=Ticks Between Spawns
 gui.deeperdepths.trial_spawner.entities=Entities
 gui.deeperdepths.trial_spawner.loot_tables=Loot Tables
+gui.deeperdepths.warning_copy_from=Settings will be copied from the %1$s
+gui.deeperdepths.warning_reset=Settings will reset to the values in the tile entity
 
 subtitles.deeperdepths.block.amethyst_block.chime=Amethyst chimes
 subtitles.deeperdepths.block.amethyst_block.resonate=Amethyst resonates

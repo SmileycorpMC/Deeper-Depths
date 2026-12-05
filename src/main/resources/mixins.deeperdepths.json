@@ -21,6 +21,7 @@
     "MixinBlockFluidRenderer",
     "MixinBlockRenderDispatcher",
     "MixinEntityRenderer",
+    "MixinGuiScreen",
     "MixinItemModelMesher",
     "MixinItemRenderer",
     "MixinLayerHeldItem",

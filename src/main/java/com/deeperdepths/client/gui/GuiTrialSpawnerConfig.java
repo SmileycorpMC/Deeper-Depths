@@ -58,14 +58,14 @@ public class GuiTrialSpawnerConfig extends GuiScreen {
         widgets.add(new Option(this, "gui.deeperdepths.trial_spawner.per_player", x + 5, y + 78, TileTrialSpawner.Config::getSimultaneousEntitiesPerPlayer, TileTrialSpawner.Config::setSimultaneousEntitiesPerPlayer));
         widgets.add(new Option(this, "gui.deeperdepths.trial_spawner.ticks_between_spawn", x + 5, y + 96, TileTrialSpawner.Config::getTicksBetweenSpawn, TileTrialSpawner.Config::setTicksBetweenSpawn));
         //button options
-        editEntities = addButton(new GuiButton(2, x + WIDTH - 44, y + 112, 40, 20, I18n.format("gui.edit")));
-        editLootTables = addButton(new GuiButton(2, x + WIDTH - 44, y + 132, 40, 20, I18n.format("gui.edit")));
+        editEntities = addButton(new GuiButton(0, x + WIDTH - 44, y + 112, 40, 20, I18n.format("gui.edit")));
+        editLootTables = addButton(new GuiButton(1, x + WIDTH - 44, y + 132, 40, 20, I18n.format("gui.edit")));
         //copy / rest buttons
-        copy = addButton(new GuiButton(1, x, y + HEIGHT - 21, 60, 20, I18n.format("gui.copy")));
-        cancel = addButton(new GuiButton(2, x + WIDTH - 80, y + HEIGHT - 21, 80, 20, I18n.format("gui.reset")));
+        copy = addButton(new GuiButton(2, x + 3, y + HEIGHT - 23, 60, 20, I18n.format("gui.copyFrom")));
+        cancel = addButton(new GuiButton(3, x + WIDTH - 63, y + HEIGHT - 23, 60, 20, I18n.format("gui.reset")));
         //confirm / cancel buttons
-        confirm = addButton(new GuiButton(1, x, y + HEIGHT, 80, 20, I18n.format("gui.confirm")));
-        cancel = addButton(new GuiButton(2, x + WIDTH - 80, y + HEIGHT, 80, 20, I18n.format("gui.cancel")));
+        confirm = addButton(new GuiButton(4, x, y + HEIGHT, 80, 20, I18n.format("gui.confirm")));
+        cancel = addButton(new GuiButton(5, x + WIDTH - 80, y + HEIGHT, 80, 20, I18n.format("gui.cancel")));
     }
 
     @Override
@@ -75,9 +75,9 @@ public class GuiTrialSpawnerConfig extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        zLevel = -2;
+        zLevel -= 2;
         drawDefaultBackground();
-        zLevel = 0;
+        zLevel += 2;
         GuiUtils.drawContinuousTexturedBox(TEXTURE, x, y, 0, 0, WIDTH, HEIGHT, 32, 32, 4, 4, 4, 4, 0);
         widgets.forEach(widget -> widget.render(mouseX, mouseY, partialTicks));
         super.drawScreen(mouseX, mouseY, partialTicks);
@@ -94,17 +94,36 @@ public class GuiTrialSpawnerConfig extends GuiScreen {
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         super.mouseClicked(mouseX, mouseY, mouseButton);
         for (Widget widget : widgets) widget.click(mouseX, mouseY, mouseButton);
-        if (confirm.isMouseOver()) {
-            mc.displayGuiScreen(null);
-            NetworkHandler.network.sendToServer(new SpawnerConfigMessage(pos, config, ominousConfig));
-        }
-        if (cancel.isMouseOver()) mc.displayGuiScreen(null);
     }
 
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (!button.enabled) return;
         super.actionPerformed(button);
+        switch (button.id) {
+            case 0:
+                break;
+            case 1:
+                break;
+            case 2:
+                SubScreenYesNo.open(I18n.format("gui.deeperdepths.warning_copy_from", I18n.format("gui.deeperdepths.trial_spawner." +
+                        (ominous ? "config" : "ominous_config"))), () -> getActiveConfig().readFromNBT(getInactiveConfig().writeToNBT()));
+                break;
+            case 3:
+                SubScreenYesNo.open(I18n.format("gui.deeperdepths.warning_reset"), () -> getActiveConfig().readFromNBT(getDefault().writeToNBT()));
+                break;
+            case 4:
+                mc.displayGuiScreen(null);
+                NetworkHandler.network.sendToServer(new SpawnerConfigMessage(pos, config, ominousConfig));
+                break;
+            case 5:
+                mc.displayGuiScreen(null);
+                break;
+        }
+        if (button == copy) {
+
+            return;
+        }
     }
 
     @Override
@@ -118,6 +137,14 @@ public class GuiTrialSpawnerConfig extends GuiScreen {
         return ominous ? ominousConfig : config;
     }
 
+    public TileTrialSpawner.Config getInactiveConfig() {
+        return ominous ? config : ominousConfig;
+    }
+
+    public TileTrialSpawner.Config getDefault() {
+        return ominous ? defaultOminousConfig : defaultConfig;
+    }
+
     public boolean isOminous() {
         return ominous;
     }
@@ -125,8 +152,6 @@ public class GuiTrialSpawnerConfig extends GuiScreen {
     public void setOminous(boolean ominous) {
         this.ominous = ominous;
         widgets.forEach(Widget::refresh);
-        copy.displayString = I18n.format("gui.copyFrom", I18n.format("gui.deeperdepths.trial_spawner." +
-                (ominous ? "ominous_config" : "config")));
     }
 
 }
