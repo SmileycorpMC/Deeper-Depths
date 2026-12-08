@@ -45,18 +45,19 @@ public class EntityAIWardenSniff extends EntityAIBase {
         lastSniff = warden.ticksExisted;
         sniffCooldown = EntityConfig.wardenSniffCooldownMin + (EntityConfig.wardenSniffCooldownMin < EntityConfig.wardenSniffCooldownMax ?
                 warden.getRNG().nextInt(EntityConfig.wardenSniffCooldownMax - EntityConfig.wardenSniffCooldownMin) : 0);
-        EntityLivingBase entity = getClosestEntity(EntityPlayer.class);
-        if (entity == null) entity = getClosestEntity(EntityLivingBase.class);
+        EntityLivingBase entity = getClosestEntity(true);
+        if (entity == null) entity = getClosestEntity(false);
         if (entity != null) warden.increaseAnger(entity, EntityConfig.wardenAngerGainSniff);
     }
 
     //find the stinkiest nearby toes
-    private <T extends EntityLivingBase> T getClosestEntity(Class<T> clazz) {
-        T entity = null;
+    private EntityLivingBase getClosestEntity(boolean findPlayers) {
+        EntityLivingBase entity = null;
         double horizontal = EntityConfig.wardenSniffHorizontalRange;
         double vertical = EntityConfig.wardenSniffHorizontalRange;
         double distance = horizontal * horizontal * 2 + vertical * vertical;
-        for (T entity1 : warden.world.getEntitiesWithinAABB(clazz, new AxisAlignedBB(warden.posX - horizontal, warden.posY - vertical,
+        for (EntityLivingBase entity1 : findPlayers ? warden.world.getPlayers(EntityPlayer.class, this::canSmell) :
+                warden.world.getEntitiesWithinAABB(EntityLivingBase.class, new AxisAlignedBB(warden.posX - horizontal, warden.posY - vertical,
                 warden.posZ - horizontal, warden.posX + horizontal, warden.posY + vertical, warden.posZ + horizontal), this::canSmell)) {
             double distance1 = warden.getDistanceSq(entity1);
             if (distance1 < distance){
@@ -70,10 +71,12 @@ public class EntityAIWardenSniff extends EntityAIBase {
     //stinky toes
     private boolean canSmell(Entity entity) {
         if (!EntityWarden.canTarget(entity)) return false;
+        double horizontal = EntityConfig.wardenSniffHorizontalRange;
+        double vertical = EntityConfig.wardenSniffHorizontalRange;
         double dx = warden.posX - entity.posX;
         double dy = warden.posY - entity.posY;
         double dz = warden.posZ - entity.posZ;
-        return dx * dx + dz + dz < 6 * 6 && dy * dy < 20 * 20;
+        return dx * dx + dz + dz < horizontal * horizontal && dy * dy < vertical * vertical;
     }
 
     @Override
