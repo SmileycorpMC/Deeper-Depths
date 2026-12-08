@@ -42,7 +42,8 @@ public class MixinEntityRenderer {
         float darkness = (1 + (float) Math.sin((entity.ticksExisted + partialTicks) / 20f)) * 0.25f;
         r.set(Math.max(r.get() - darkness, 0));
         g.set(Math.max(g.get() - darkness, 0));
-        b.set(Math.max(b.get() - darkness, 0));
+        //why are you blue
+        b.set(Math.min(Math.max(r.get(), g.get()), Math.max(b.get() - darkness, 0)));
     }
 
     //set darkness effect light gamma on a cycle
